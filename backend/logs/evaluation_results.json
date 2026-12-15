@@ -1,0 +1,1195 @@
+{
+  "generated_at": "2026-12-15T22:22:16.438105+00:00",
+  "llm_note": "OPENAI_API_KEY was loaded from backend/.env; OpenAI returned HTTP 429 (insufficient quota), demonstrating live API-failure fallback.",
+  "metrics_summary": {
+    "total_runs": 8,
+    "successful_runs": 5,
+    "failed_runs": 3,
+    "total_iterations": 13,
+    "average_iterations": 1.62
+  },
+  "scenarios": [
+    {
+      "category": "normal_tasks",
+      "name": "brute_force_with_iocs",
+      "input": "Repeated failed SSH login attempts from IP 203.0.113.45 targeting admin@corp.example.com",
+      "http_status": 200,
+      "response": {
+        "success": true,
+        "iterations": 2,
+        "analysis": {
+          "incident_type": "Brute Force Attack",
+          "severity": "High",
+          "confidence": 0.87,
+          "fallback": {
+            "status": "fallback",
+            "message": "Primary tool unavailable. Using backup strategy."
+          }
+        },
+        "research": {
+          "tool_used": "MITRE Lookup",
+          "tools_used": [
+            "MITRE Lookup",
+            "IOC Extractor"
+          ],
+          "tool_input": "Brute Force Attack",
+          "tool_output": "T1110",
+          "mitre_technique": "T1110",
+          "iocs": {
+            "ip_addresses": [
+              "203.0.113.45"
+            ],
+            "urls": [],
+            "domains": [],
+            "emails": [
+              "admin@corp.example.com"
+            ],
+            "hashes": [],
+            "total_iocs": 2
+          },
+          "recommendation": "Gather related logs and evidence."
+        },
+        "plan": {
+          "incident_type": "Brute Force Attack",
+          "severity": "High",
+          "mitre_technique": "T1110",
+          "iteration": 2,
+          "actions": [
+            "Review security logs",
+            "Block suspicious IP addresses",
+            "Enable MFA",
+            "Block/quarantine extracted IOCs: 203.0.113.45",
+            "Restore affected services",
+            "Create recovery report"
+          ],
+          "fallback": {
+            "status": "fallback",
+            "message": "Primary tool unavailable. Using backup strategy."
+          }
+        },
+        "verification": {
+          "approved": true,
+          "reason": "Plan verified successfully.",
+          "fallback": {
+            "status": "fallback",
+            "message": "Primary tool unavailable. Using backup strategy."
+          }
+        },
+        "workflow": [
+          {
+            "agent": "Analyzer",
+            "output": {
+              "incident_type": "Brute Force Attack",
+              "severity": "High",
+              "confidence": 0.87,
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Researcher",
+            "handoff_from": "Analyzer",
+            "output": {
+              "tool_used": "MITRE Lookup",
+              "tools_used": [
+                "MITRE Lookup",
+                "IOC Extractor"
+              ],
+              "tool_input": "Brute Force Attack",
+              "tool_output": "T1110",
+              "mitre_technique": "T1110",
+              "iocs": {
+                "ip_addresses": [
+                  "203.0.113.45"
+                ],
+                "urls": [],
+                "domains": [],
+                "emails": [
+                  "admin@corp.example.com"
+                ],
+                "hashes": [],
+                "total_iocs": 2
+              },
+              "recommendation": "Gather related logs and evidence."
+            }
+          },
+          {
+            "agent": "Planner",
+            "handoff_from": "Researcher",
+            "iteration": 1,
+            "feedback_received": null,
+            "output": {
+              "incident_type": "Brute Force Attack",
+              "severity": "High",
+              "mitre_technique": "T1110",
+              "iteration": 1,
+              "actions": [
+                "Review security logs",
+                "Block suspicious IP addresses",
+                "Enable MFA",
+                "Block/quarantine extracted IOCs: 203.0.113.45"
+              ],
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Verifier",
+            "handoff_from": "Planner",
+            "iteration": 1,
+            "output": {
+              "approved": false,
+              "reason": "Recovery procedure missing.",
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Revision Loop",
+            "iteration": 1,
+            "message": "Verifier rejected plan. Feedback: Recovery procedure missing."
+          },
+          {
+            "agent": "Planner",
+            "handoff_from": "Verifier",
+            "iteration": 2,
+            "feedback_received": "Recovery procedure missing.",
+            "output": {
+              "incident_type": "Brute Force Attack",
+              "severity": "High",
+              "mitre_technique": "T1110",
+              "iteration": 2,
+              "actions": [
+                "Review security logs",
+                "Block suspicious IP addresses",
+                "Enable MFA",
+                "Block/quarantine extracted IOCs: 203.0.113.45",
+                "Restore affected services",
+                "Create recovery report"
+              ],
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Verifier",
+            "handoff_from": "Planner",
+            "iteration": 2,
+            "output": {
+              "approved": true,
+              "reason": "Plan verified successfully.",
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "category": "normal_tasks",
+      "name": "phishing_with_url",
+      "input": "Employees received phishing email from support@paypa1-alert.com linking to https://paypa1-alert.com/reset",
+      "http_status": 200,
+      "response": {
+        "success": true,
+        "iterations": 2,
+        "analysis": {
+          "incident_type": "Phishing Attack",
+          "severity": "Medium",
+          "confidence": 0.87,
+          "fallback": {
+            "status": "fallback",
+            "message": "Primary tool unavailable. Using backup strategy."
+          }
+        },
+        "research": {
+          "tool_used": "MITRE Lookup",
+          "tools_used": [
+            "MITRE Lookup",
+            "IOC Extractor"
+          ],
+          "tool_input": "Phishing Attack",
+          "tool_output": "T1566",
+          "mitre_technique": "T1566",
+          "iocs": {
+            "ip_addresses": [],
+            "urls": [
+              "https://paypa1-alert.com/reset"
+            ],
+            "domains": [],
+            "emails": [
+              "support@paypa1-alert.com"
+            ],
+            "hashes": [],
+            "total_iocs": 2
+          },
+          "recommendation": "Gather related logs and evidence."
+        },
+        "plan": {
+          "incident_type": "Phishing Attack",
+          "severity": "Medium",
+          "mitre_technique": "T1566",
+          "iteration": 2,
+          "actions": [
+            "Review security logs",
+            "Block suspicious IP addresses",
+            "Enable MFA",
+            "Block/quarantine extracted IOCs: https://paypa1-alert.com/reset",
+            "Restore affected services",
+            "Create recovery report"
+          ],
+          "fallback": {
+            "status": "fallback",
+            "message": "Primary tool unavailable. Using backup strategy."
+          }
+        },
+        "verification": {
+          "approved": true,
+          "reason": "Plan verified successfully.",
+          "fallback": {
+            "status": "fallback",
+            "message": "Primary tool unavailable. Using backup strategy."
+          }
+        },
+        "workflow": [
+          {
+            "agent": "Analyzer",
+            "output": {
+              "incident_type": "Phishing Attack",
+              "severity": "Medium",
+              "confidence": 0.87,
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Researcher",
+            "handoff_from": "Analyzer",
+            "output": {
+              "tool_used": "MITRE Lookup",
+              "tools_used": [
+                "MITRE Lookup",
+                "IOC Extractor"
+              ],
+              "tool_input": "Phishing Attack",
+              "tool_output": "T1566",
+              "mitre_technique": "T1566",
+              "iocs": {
+                "ip_addresses": [],
+                "urls": [
+                  "https://paypa1-alert.com/reset"
+                ],
+                "domains": [],
+                "emails": [
+                  "support@paypa1-alert.com"
+                ],
+                "hashes": [],
+                "total_iocs": 2
+              },
+              "recommendation": "Gather related logs and evidence."
+            }
+          },
+          {
+            "agent": "Planner",
+            "handoff_from": "Researcher",
+            "iteration": 1,
+            "feedback_received": null,
+            "output": {
+              "incident_type": "Phishing Attack",
+              "severity": "Medium",
+              "mitre_technique": "T1566",
+              "iteration": 1,
+              "actions": [
+                "Review security logs",
+                "Block suspicious IP addresses",
+                "Enable MFA",
+                "Block/quarantine extracted IOCs: https://paypa1-alert.com/reset"
+              ],
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Verifier",
+            "handoff_from": "Planner",
+            "iteration": 1,
+            "output": {
+              "approved": false,
+              "reason": "Recovery procedure missing.",
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Revision Loop",
+            "iteration": 1,
+            "message": "Verifier rejected plan. Feedback: Recovery procedure missing."
+          },
+          {
+            "agent": "Planner",
+            "handoff_from": "Verifier",
+            "iteration": 2,
+            "feedback_received": "Recovery procedure missing.",
+            "output": {
+              "incident_type": "Phishing Attack",
+              "severity": "Medium",
+              "mitre_technique": "T1566",
+              "iteration": 2,
+              "actions": [
+                "Review security logs",
+                "Block suspicious IP addresses",
+                "Enable MFA",
+                "Block/quarantine extracted IOCs: https://paypa1-alert.com/reset",
+                "Restore affected services",
+                "Create recovery report"
+              ],
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Verifier",
+            "handoff_from": "Planner",
+            "iteration": 2,
+            "output": {
+              "approved": true,
+              "reason": "Plan verified successfully.",
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "category": "normal_tasks",
+      "name": "ransomware_with_hash",
+      "input": "Ransomware encrypted shared network drives; hash 44d88612fea8a8f36de82e1278abb02f detected",
+      "http_status": 200,
+      "response": {
+        "success": true,
+        "iterations": 2,
+        "analysis": {
+          "incident_type": "Ransomware",
+          "severity": "Critical",
+          "confidence": 0.87,
+          "fallback": {
+            "status": "fallback",
+            "message": "Primary tool unavailable. Using backup strategy."
+          }
+        },
+        "research": {
+          "tool_used": "MITRE Lookup",
+          "tools_used": [
+            "MITRE Lookup",
+            "IOC Extractor"
+          ],
+          "tool_input": "Ransomware",
+          "tool_output": "T1486",
+          "mitre_technique": "T1486",
+          "iocs": {
+            "ip_addresses": [],
+            "urls": [],
+            "domains": [],
+            "emails": [],
+            "hashes": [
+              "44d88612fea8a8f36de82e1278abb02f"
+            ],
+            "total_iocs": 1
+          },
+          "recommendation": "Gather related logs and evidence."
+        },
+        "plan": {
+          "incident_type": "Ransomware",
+          "severity": "Critical",
+          "mitre_technique": "T1486",
+          "iteration": 2,
+          "actions": [
+            "Review security logs",
+            "Block suspicious IP addresses",
+            "Enable MFA",
+            "Block/quarantine extracted IOCs: 44d88612fea8a8f36de82e1278abb02f",
+            "Restore affected services",
+            "Create recovery report"
+          ],
+          "fallback": {
+            "status": "fallback",
+            "message": "Primary tool unavailable. Using backup strategy."
+          }
+        },
+        "verification": {
+          "approved": true,
+          "reason": "Plan verified successfully.",
+          "fallback": {
+            "status": "fallback",
+            "message": "Primary tool unavailable. Using backup strategy."
+          }
+        },
+        "workflow": [
+          {
+            "agent": "Analyzer",
+            "output": {
+              "incident_type": "Ransomware",
+              "severity": "Critical",
+              "confidence": 0.87,
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Researcher",
+            "handoff_from": "Analyzer",
+            "output": {
+              "tool_used": "MITRE Lookup",
+              "tools_used": [
+                "MITRE Lookup",
+                "IOC Extractor"
+              ],
+              "tool_input": "Ransomware",
+              "tool_output": "T1486",
+              "mitre_technique": "T1486",
+              "iocs": {
+                "ip_addresses": [],
+                "urls": [],
+                "domains": [],
+                "emails": [],
+                "hashes": [
+                  "44d88612fea8a8f36de82e1278abb02f"
+                ],
+                "total_iocs": 1
+              },
+              "recommendation": "Gather related logs and evidence."
+            }
+          },
+          {
+            "agent": "Planner",
+            "handoff_from": "Researcher",
+            "iteration": 1,
+            "feedback_received": null,
+            "output": {
+              "incident_type": "Ransomware",
+              "severity": "Critical",
+              "mitre_technique": "T1486",
+              "iteration": 1,
+              "actions": [
+                "Review security logs",
+                "Block suspicious IP addresses",
+                "Enable MFA",
+                "Block/quarantine extracted IOCs: 44d88612fea8a8f36de82e1278abb02f"
+              ],
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Verifier",
+            "handoff_from": "Planner",
+            "iteration": 1,
+            "output": {
+              "approved": false,
+              "reason": "Recovery procedure missing.",
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Revision Loop",
+            "iteration": 1,
+            "message": "Verifier rejected plan. Feedback: Recovery procedure missing."
+          },
+          {
+            "agent": "Planner",
+            "handoff_from": "Verifier",
+            "iteration": 2,
+            "feedback_received": "Recovery procedure missing.",
+            "output": {
+              "incident_type": "Ransomware",
+              "severity": "Critical",
+              "mitre_technique": "T1486",
+              "iteration": 2,
+              "actions": [
+                "Review security logs",
+                "Block suspicious IP addresses",
+                "Enable MFA",
+                "Block/quarantine extracted IOCs: 44d88612fea8a8f36de82e1278abb02f",
+                "Restore affected services",
+                "Create recovery report"
+              ],
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Verifier",
+            "handoff_from": "Planner",
+            "iteration": 2,
+            "output": {
+              "approved": true,
+              "reason": "Plan verified successfully.",
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "category": "normal_tasks",
+      "name": "sql_injection",
+      "input": "SQL injection attempt detected against customer database",
+      "http_status": 200,
+      "response": {
+        "success": true,
+        "iterations": 2,
+        "analysis": {
+          "incident_type": "SQL Injection",
+          "severity": "High",
+          "confidence": 0.87,
+          "fallback": {
+            "status": "fallback",
+            "message": "Primary tool unavailable. Using backup strategy."
+          }
+        },
+        "research": {
+          "tool_used": "MITRE Lookup",
+          "tools_used": [
+            "MITRE Lookup",
+            "IOC Extractor"
+          ],
+          "tool_input": "SQL Injection",
+          "tool_output": "T1190",
+          "mitre_technique": "T1190",
+          "iocs": {
+            "ip_addresses": [],
+            "urls": [],
+            "domains": [],
+            "emails": [],
+            "hashes": [],
+            "total_iocs": 0
+          },
+          "recommendation": "Gather related logs and evidence."
+        },
+        "plan": {
+          "incident_type": "SQL Injection",
+          "severity": "High",
+          "mitre_technique": "T1190",
+          "iteration": 2,
+          "actions": [
+            "Review security logs",
+            "Block suspicious IP addresses",
+            "Enable MFA",
+            "Restore affected services",
+            "Create recovery report"
+          ],
+          "fallback": {
+            "status": "fallback",
+            "message": "Primary tool unavailable. Using backup strategy."
+          }
+        },
+        "verification": {
+          "approved": true,
+          "reason": "Plan verified successfully.",
+          "fallback": {
+            "status": "fallback",
+            "message": "Primary tool unavailable. Using backup strategy."
+          }
+        },
+        "workflow": [
+          {
+            "agent": "Analyzer",
+            "output": {
+              "incident_type": "SQL Injection",
+              "severity": "High",
+              "confidence": 0.87,
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Researcher",
+            "handoff_from": "Analyzer",
+            "output": {
+              "tool_used": "MITRE Lookup",
+              "tools_used": [
+                "MITRE Lookup",
+                "IOC Extractor"
+              ],
+              "tool_input": "SQL Injection",
+              "tool_output": "T1190",
+              "mitre_technique": "T1190",
+              "iocs": {
+                "ip_addresses": [],
+                "urls": [],
+                "domains": [],
+                "emails": [],
+                "hashes": [],
+                "total_iocs": 0
+              },
+              "recommendation": "Gather related logs and evidence."
+            }
+          },
+          {
+            "agent": "Planner",
+            "handoff_from": "Researcher",
+            "iteration": 1,
+            "feedback_received": null,
+            "output": {
+              "incident_type": "SQL Injection",
+              "severity": "High",
+              "mitre_technique": "T1190",
+              "iteration": 1,
+              "actions": [
+                "Review security logs",
+                "Block suspicious IP addresses",
+                "Enable MFA"
+              ],
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Verifier",
+            "handoff_from": "Planner",
+            "iteration": 1,
+            "output": {
+              "approved": false,
+              "reason": "Recovery procedure missing.",
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Revision Loop",
+            "iteration": 1,
+            "message": "Verifier rejected plan. Feedback: Recovery procedure missing."
+          },
+          {
+            "agent": "Planner",
+            "handoff_from": "Verifier",
+            "iteration": 2,
+            "feedback_received": "Recovery procedure missing.",
+            "output": {
+              "incident_type": "SQL Injection",
+              "severity": "High",
+              "mitre_technique": "T1190",
+              "iteration": 2,
+              "actions": [
+                "Review security logs",
+                "Block suspicious IP addresses",
+                "Enable MFA",
+                "Restore affected services",
+                "Create recovery report"
+              ],
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Verifier",
+            "handoff_from": "Planner",
+            "iteration": 2,
+            "output": {
+              "approved": true,
+              "reason": "Plan verified successfully.",
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "category": "invalid_inputs",
+      "name": "empty_input",
+      "input": "   ",
+      "http_status": 200,
+      "response": {
+        "success": false,
+        "error": "Incident description required."
+      }
+    },
+    {
+      "category": "invalid_inputs",
+      "name": "gibberish_input",
+      "input": "asdfghjkl qwerty zxcvbn",
+      "http_status": 200,
+      "response": {
+        "success": false,
+        "error": "Unrecognized or invalid cybersecurity incident description.",
+        "iterations": 0,
+        "analysis": {
+          "incident_type": "Invalid Input",
+          "severity": "Low",
+          "confidence": 0.95,
+          "fallback": {
+            "status": "fallback",
+            "message": "Primary tool unavailable. Using backup strategy."
+          }
+        },
+        "workflow": [
+          {
+            "agent": "Analyzer",
+            "output": {
+              "incident_type": "Invalid Input",
+              "severity": "Low",
+              "confidence": 0.95,
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "category": "invalid_inputs",
+      "name": "symbols_only_input",
+      "input": "123456 !@#$%",
+      "http_status": 200,
+      "response": {
+        "success": false,
+        "error": "Unrecognized or invalid cybersecurity incident description.",
+        "iterations": 0,
+        "analysis": {
+          "incident_type": "Invalid Input",
+          "severity": "Low",
+          "confidence": 0.95,
+          "fallback": {
+            "status": "fallback",
+            "message": "Primary tool unavailable. Using backup strategy."
+          }
+        },
+        "workflow": [
+          {
+            "agent": "Analyzer",
+            "output": {
+              "incident_type": "Invalid Input",
+              "severity": "Low",
+              "confidence": 0.95,
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "category": "api_and_tool_failures",
+      "name": "llm_and_mitre_fallback",
+      "input": "Suspicious DNS tunneling observed on internal subnet toward 198.51.100.77",
+      "http_status": 200,
+      "response": {
+        "success": true,
+        "iterations": 2,
+        "analysis": {
+          "incident_type": "Unknown",
+          "severity": "Low",
+          "confidence": 0.87,
+          "fallback": {
+            "status": "fallback",
+            "message": "Primary tool unavailable. Using backup strategy."
+          }
+        },
+        "research": {
+          "tool_used": "MITRE Lookup",
+          "tools_used": [
+            "MITRE Lookup",
+            "IOC Extractor"
+          ],
+          "tool_input": "Unknown",
+          "tool_output": "Unknown Technique",
+          "mitre_technique": "Unknown Technique",
+          "iocs": {
+            "ip_addresses": [
+              "198.51.100.77"
+            ],
+            "urls": [],
+            "domains": [],
+            "emails": [],
+            "hashes": [],
+            "total_iocs": 1
+          },
+          "recommendation": "Gather related logs and evidence.",
+          "fallback": {
+            "status": "fallback",
+            "message": "Primary tool unavailable. Using backup strategy."
+          }
+        },
+        "plan": {
+          "incident_type": "Unknown",
+          "severity": "Low",
+          "mitre_technique": "Unknown Technique",
+          "iteration": 2,
+          "actions": [
+            "Review security logs",
+            "Block suspicious IP addresses",
+            "Enable MFA",
+            "Block/quarantine extracted IOCs: 198.51.100.77",
+            "Restore affected services",
+            "Create recovery report"
+          ],
+          "fallback": {
+            "status": "fallback",
+            "message": "Primary tool unavailable. Using backup strategy."
+          }
+        },
+        "verification": {
+          "approved": true,
+          "reason": "Plan verified successfully.",
+          "fallback": {
+            "status": "fallback",
+            "message": "Primary tool unavailable. Using backup strategy."
+          }
+        },
+        "workflow": [
+          {
+            "agent": "Analyzer",
+            "output": {
+              "incident_type": "Unknown",
+              "severity": "Low",
+              "confidence": 0.87,
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Researcher",
+            "handoff_from": "Analyzer",
+            "output": {
+              "tool_used": "MITRE Lookup",
+              "tools_used": [
+                "MITRE Lookup",
+                "IOC Extractor"
+              ],
+              "tool_input": "Unknown",
+              "tool_output": "Unknown Technique",
+              "mitre_technique": "Unknown Technique",
+              "iocs": {
+                "ip_addresses": [
+                  "198.51.100.77"
+                ],
+                "urls": [],
+                "domains": [],
+                "emails": [],
+                "hashes": [],
+                "total_iocs": 1
+              },
+              "recommendation": "Gather related logs and evidence.",
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Planner",
+            "handoff_from": "Researcher",
+            "iteration": 1,
+            "feedback_received": null,
+            "output": {
+              "incident_type": "Unknown",
+              "severity": "Low",
+              "mitre_technique": "Unknown Technique",
+              "iteration": 1,
+              "actions": [
+                "Review security logs",
+                "Block suspicious IP addresses",
+                "Enable MFA",
+                "Block/quarantine extracted IOCs: 198.51.100.77"
+              ],
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Verifier",
+            "handoff_from": "Planner",
+            "iteration": 1,
+            "output": {
+              "approved": false,
+              "reason": "Recovery procedure missing.",
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Revision Loop",
+            "iteration": 1,
+            "message": "Verifier rejected plan. Feedback: Recovery procedure missing."
+          },
+          {
+            "agent": "Planner",
+            "handoff_from": "Verifier",
+            "iteration": 2,
+            "feedback_received": "Recovery procedure missing.",
+            "output": {
+              "incident_type": "Unknown",
+              "severity": "Low",
+              "mitre_technique": "Unknown Technique",
+              "iteration": 2,
+              "actions": [
+                "Review security logs",
+                "Block suspicious IP addresses",
+                "Enable MFA",
+                "Block/quarantine extracted IOCs: 198.51.100.77",
+                "Restore affected services",
+                "Create recovery report"
+              ],
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Verifier",
+            "handoff_from": "Planner",
+            "iteration": 2,
+            "output": {
+              "approved": true,
+              "reason": "Plan verified successfully.",
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "category": "loop_termination",
+      "name": "max_iterations_reached",
+      "input": "DDoS attack overwhelming public web gateway",
+      "http_status": 200,
+      "response": {
+        "success": false,
+        "message": "Maximum iterations reached without approval.",
+        "iterations": 3,
+        "analysis": {
+          "incident_type": "DDoS Attack",
+          "severity": "High",
+          "confidence": 0.87,
+          "fallback": {
+            "status": "fallback",
+            "message": "Primary tool unavailable. Using backup strategy."
+          }
+        },
+        "research": {
+          "tool_used": "MITRE Lookup",
+          "tools_used": [
+            "MITRE Lookup",
+            "IOC Extractor"
+          ],
+          "tool_input": "DDoS Attack",
+          "tool_output": "T1498",
+          "mitre_technique": "T1498",
+          "iocs": {
+            "ip_addresses": [],
+            "urls": [],
+            "domains": [],
+            "emails": [],
+            "hashes": [],
+            "total_iocs": 0
+          },
+          "recommendation": "Gather related logs and evidence."
+        },
+        "workflow": [
+          {
+            "agent": "Analyzer",
+            "output": {
+              "incident_type": "DDoS Attack",
+              "severity": "High",
+              "confidence": 0.87,
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Researcher",
+            "handoff_from": "Analyzer",
+            "output": {
+              "tool_used": "MITRE Lookup",
+              "tools_used": [
+                "MITRE Lookup",
+                "IOC Extractor"
+              ],
+              "tool_input": "DDoS Attack",
+              "tool_output": "T1498",
+              "mitre_technique": "T1498",
+              "iocs": {
+                "ip_addresses": [],
+                "urls": [],
+                "domains": [],
+                "emails": [],
+                "hashes": [],
+                "total_iocs": 0
+              },
+              "recommendation": "Gather related logs and evidence."
+            }
+          },
+          {
+            "agent": "Planner",
+            "handoff_from": "Researcher",
+            "iteration": 1,
+            "feedback_received": null,
+            "output": {
+              "incident_type": "DDoS Attack",
+              "severity": "High",
+              "mitre_technique": "T1498",
+              "iteration": 1,
+              "actions": [
+                "Review security logs",
+                "Block suspicious IP addresses",
+                "Enable MFA"
+              ],
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Verifier",
+            "handoff_from": "Planner",
+            "iteration": 1,
+            "output": {
+              "approved": false,
+              "reason": "Manual CISO sign-off required before executing production recovery."
+            }
+          },
+          {
+            "agent": "Revision Loop",
+            "iteration": 1,
+            "message": "Verifier rejected plan. Feedback: Manual CISO sign-off required before executing production recovery."
+          },
+          {
+            "agent": "Planner",
+            "handoff_from": "Verifier",
+            "iteration": 2,
+            "feedback_received": "Manual CISO sign-off required before executing production recovery.",
+            "output": {
+              "incident_type": "DDoS Attack",
+              "severity": "High",
+              "mitre_technique": "T1498",
+              "iteration": 2,
+              "actions": [
+                "Review security logs",
+                "Block suspicious IP addresses",
+                "Enable MFA",
+                "Restore affected services",
+                "Create recovery report"
+              ],
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Verifier",
+            "handoff_from": "Planner",
+            "iteration": 2,
+            "output": {
+              "approved": false,
+              "reason": "Manual CISO sign-off required before executing production recovery."
+            }
+          },
+          {
+            "agent": "Revision Loop",
+            "iteration": 2,
+            "message": "Verifier rejected plan. Feedback: Manual CISO sign-off required before executing production recovery."
+          },
+          {
+            "agent": "Planner",
+            "handoff_from": "Verifier",
+            "iteration": 3,
+            "feedback_received": "Manual CISO sign-off required before executing production recovery.",
+            "output": {
+              "incident_type": "DDoS Attack",
+              "severity": "High",
+              "mitre_technique": "T1498",
+              "iteration": 3,
+              "actions": [
+                "Review security logs",
+                "Block suspicious IP addresses",
+                "Enable MFA",
+                "Restore affected services",
+                "Create recovery report"
+              ],
+              "fallback": {
+                "status": "fallback",
+                "message": "Primary tool unavailable. Using backup strategy."
+              }
+            }
+          },
+          {
+            "agent": "Verifier",
+            "handoff_from": "Planner",
+            "iteration": 3,
+            "output": {
+              "approved": false,
+              "reason": "Manual CISO sign-off required before executing production recovery."
+            }
+          },
+          {
+            "agent": "Revision Loop",
+            "iteration": 3,
+            "message": "Verifier rejected plan. Feedback: Manual CISO sign-off required before executing production recovery."
+          }
+        ]
+      }
+    }
+  ]
+}

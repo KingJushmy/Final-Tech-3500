@@ -1,0 +1,238 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+\lstset{
+    basicstyle=\ttfamily\scriptsize,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!8},
+    columns=flexible
+}
+
+\title{AI Cybersecurity Incident Response Lab: A Multi-Agent Feedback-Driven Platform for Automated Triage, IOC Extraction, and Recovery Planning}
+
+\author{
+    \IEEEauthorblockN{[Contributor 1 Name], [Contributor 2 Name], [Contributor 3 Name]}
+    \IEEEauthorblockA{
+        [Department / Course Name]\\
+        [University / Organization]\\
+        Emails: [email1@example.edu], [email2@example.edu]\\
+        Live App: \url{https://YOUR-LIVE-APP-URL} \;|\;
+        GitHub: \url{https://github.com/YOUR-USERNAME/ai-cyber-lab}
+    }
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Automated cybersecurity incident response requires coordinated triage, threat intelligence enrichment, containment planning, and verification before execution. We present the \textbf{AI Cybersecurity Incident Response Lab}, a full-stack multi-agent platform built with FastAPI and React/Vite. Four specialized agents---\textit{Analyzer}, \textit{Researcher}, \textit{Planner}, and \textit{Verifier}---collaborate through explicit handoffs and an iterative revision loop bounded by a stopping rule ($\text{MAX\_ITERATIONS} = 3$) and protected by automatic fallback recovery. The \textit{Researcher} agent integrates two tools: a MITRE ATT\&CK technique lookup and a regex-based Indicator of Compromise (IOC) extractor for IPv4 addresses, URLs, domains, email addresses, and file hashes. Across 15 automated unit/integration tests and a 9-scenario end-to-end evaluation covering normal tasks, invalid inputs, live API/tool failures (HTTP~429 fallback), and forced loop termination, the system achieved 100\% predictable termination without crashes, while recording an average of 1.62 iterations across 8 pipeline runs. This paper follows the structural model of the ICDS 2026 CHAINS work and documents our architecture, evaluation artifacts, midterm comparison, limitations, and AI-use disclosure.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Multi-agent systems, cybersecurity incident response, MITRE ATT\&CK, IOC extraction, feedback loop, FastAPI, React.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Security Operations Centers (SOCs) regularly face high-volume incident reports in unstructured natural language. Single-pass classifiers or standalone chatbots often omit critical recovery steps, miss embedded network indicators, or fail silently when external language-model APIs experience rate limits or downtime.
+
+To address these challenges, we developed the \textbf{AI Cybersecurity Incident Response Lab}, following standard incident-handling phases~\cite{nist_sp800_61} and structuring this report after the CHAINS scientific-paper model~\cite{chains2026}. Our platform separates incident analysis into four collaborating agents orchestrated by a deterministic state controller:
+\begin{enumerate}
+    \item \textbf{Analyzer} classifies incident type, severity, and confidence, and rejects invalid or non-security inputs.
+    \item \textbf{Researcher} enriches the analysis using two tools: MITRE ATT\&CK mapping~\cite{mitre_attack} and IOC extraction.
+    \item \textbf{Planner} synthesizes response actions, incorporating extracted IOCs and addressing reviewer feedback.
+    \item \textbf{Verifier} audits each proposed plan and either approves it or returns structured feedback to trigger another revision cycle.
+\end{enumerate}
+
+\textbf{Project Links:}
+\begin{itemize}
+    \item \textbf{Live Application:} \url{https://YOUR-LIVE-APP-URL} \textit{(update after deployment)}
+    \item \textbf{Source Repository:} \url{https://github.com/YOUR-USERNAME/ai-cyber-lab} \textit{(update after push)}
+\end{itemize}
+
+\section{Background and Scientific Model}
+Modern incident handling guidelines emphasize preparation, detection/analysis, containment, eradication, and recovery~\cite{nist_sp800_61}, paired with standardized adversarial behavior taxonomies such as MITRE ATT\&CK~\cite{mitre_attack}. Inspired by multi-stage agentic pipelines and the ICDS 2026 CHAINS conference paper~\cite{chains2026}, our design pairs generative reasoning (via the OpenAI Python SDK~\cite{openai_sdk}) with deterministic guardrails: explicit handoff logging, strict iteration bounds, and automatic tool/API fallback so operational workflows remain resilient under external service failures.
+
+\section{System Architecture}
+The system consists of a Python FastAPI backend~\cite{fastapi_docs} and a React + Vite frontend~\cite{react_docs,vite_docs}. Fig.~\ref{fig:architecture} illustrates the end-to-end execution flow and agent revision loop implemented in \texttt{backend/orchestrator.py}.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+    node distance=1.35cm and 1.1cm,
+    box/.style={rectangle, draw=black, rounded corners, fill=blue!7, text width=2.45cm, align=center, minimum height=0.95cm, font=\footnotesize},
+    tool/.style={rectangle, draw=teal!70!black, dashed, fill=teal!6, text width=2.55cm, align=center, minimum height=0.8cm, font=\scriptsize},
+    decision/.style={diamond, draw=black, fill=orange!12, aspect=2.1, align=center, font=\scriptsize, inner sep=1pt},
+    arrow/.style={-{Stealth[length=2.2mm]}, thick}
+]
+\node[box] (input) {Incident Input\\(\texttt{POST /analyze})};
+\node[box, right=of input] (analyzer) {\textbf{Analyzer}\\Classify \& Guard};
+\node[box, right=of analyzer] (researcher) {\textbf{Researcher}\\Enrich Context};
+\node[tool, below=0.75cm of researcher] (tools) {Tools: MITRE Lookup\\+ IOC Extractor};
+\node[box, right=of researcher] (planner) {\textbf{Planner}\\Draft / Revise Plan};
+\node[box, right=of planner] (verifier) {\textbf{Verifier}\\Audit Plan};
+\node[box, below=0.9cm of verifier, fill=green!8] (output) {Approved Output\\Save Logs \& Metrics};
+\node[box, below=0.9cm of planner, fill=red!8] (stop) {Stopping Rule\\(\texttt{MAX\_ITERATIONS=3})};
+
+\draw[arrow] (input) -- (analyzer);
+\draw[arrow] (analyzer) -- node[above, font=\scriptsize] {handoff} (researcher);
+\draw[arrow] (researcher) -- (tools);
+\draw[arrow] (researcher) -- node[above, font=\scriptsize] {handoff} (planner);
+\draw[arrow] (planner) -- node[above, font=\scriptsize] {handoff} (verifier);
+\draw[arrow] (verifier) -- node[right, font=\scriptsize] {approved} (output);
+\draw[arrow] (verifier.north) -- ++(0,0.45) -| node[pos=0.25, above, font=\scriptsize] {feedback (if iter $<$ 3)} (planner.north);
+\draw[arrow] (verifier.south west) -- node[left, font=\scriptsize] {iter = 3} (stop.north east);
+\end{tikzpicture}
+\caption{Multi-agent incident response architecture showing agent handoffs, tool calls, the Planner--Verifier revision loop, and the \texttt{MAX\_ITERATIONS=3} stopping rule.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Agent Roles and Handoffs}
+Each workflow run appends structured entries to \texttt{workflow\_log} with explicit \texttt{handoff\_from} metadata:
+\begin{itemize}
+    \item \textbf{Analyzer (\texttt{agents/analyzer.py}):} Classifies inputs into security categories (e.g., Brute Force, Phishing, Malware, DDoS, Ransomware, SQL Injection, Data Exfiltration, Credential Stuffing) and flags gibberish or non-alphabetic inputs as \texttt{Invalid Input}.
+    \item \textbf{Researcher (\texttt{agents/researcher.py}):} Receives the handoff from \textit{Analyzer}, invokes \texttt{tools/mitre\_lookup.py} and \texttt{tools/ioc\_extractor.py}, and returns ATT\&CK IDs plus extracted IOCs.
+    \item \textbf{Planner (\texttt{agents/planner.py}):} Receives the handoff from \textit{Researcher} (or \textit{Verifier} on revision iterations) and generates concrete mitigation steps referencing any extracted IOCs.
+    \item \textbf{Verifier (\texttt{agents/verifier.py}):} Audits the plan for required containment and recovery procedures. If rejected, its \texttt{reason} is passed back as \texttt{feedback} to \textit{Planner}.
+\end{itemize}
+
+\subsection{Stopping and Recovery Rules}
+\begin{itemize}
+    \item \textbf{Stopping Rules:} Empty inputs fail fast before entering the loop; \texttt{Invalid Input} classifications terminate immediately after \textit{Analyzer}; and the revision loop terminates with \texttt{success: false} if \textit{Verifier} does not approve within $\text{MAX\_ITERATIONS} = 3$.
+    \item \textbf{Recovery Rules:} All LLM calls route through \texttt{tools/llm.py} (\texttt{max\_retries=0}, \texttt{timeout=12.0s}). On API errors, timeouts, or missing keys, each agent falls back to deterministic rules and attaches \texttt{recovery\_message()} from \texttt{tools/fallback.py}. Unknown MITRE mappings trigger an LLM lookup or attach the same fallback notice.
+\end{itemize}
+
+\section{Implementation and Artifacts}
+The backend exposes \texttt{GET /}, \texttt{POST /analyze}, and \texttt{GET /metrics} via FastAPI, persisting sanitized run logs to \texttt{backend/logs/workflow.log} and aggregate statistics to \texttt{backend/logs/metrics.json}. The React frontend (\texttt{ai-cyber-lab-frontend/}) provides three tabbed views in \texttt{Dashboard.jsx}: \textit{Incident Analyzer}, \textit{Testing Center}, and \textit{System Metrics}, plus a visual \texttt{WorkflowTimeline.jsx} displaying handoffs, tool calls, rejections, and revisions. Deployment configurations are provided via \texttt{render.yaml}, \texttt{backend/Dockerfile}, \texttt{backend/Procfile}, and \texttt{ai-cyber-lab-frontend/vercel.json}.
+
+Listing~\ref{lst:artifact} shows an excerpt from our captured evaluation artifact (\texttt{backend/logs/evaluation\_results.json}) for a Brute Force incident containing embedded IOCs.
+
+\begin{lstlisting}[caption={Sanitized evaluation excerpt showing IOC extraction, revision feedback, and fallback recovery.},label={lst:artifact}]
+{
+  "category": "normal_tasks",
+  "name": "brute_force_with_iocs",
+  "response": {
+    "success": true,
+    "iterations": 2,
+    "analysis": {
+      "incident_type": "Brute Force Attack",
+      "severity": "High",
+      "confidence": 0.87,
+      "fallback": {
+        "status": "fallback",
+        "message": "Primary tool unavailable. Using backup strategy."
+      }
+    },
+    "research": {
+      "tools_used": ["MITRE Lookup", "IOC Extractor"],
+      "mitre_technique": "T1110",
+      "iocs": {
+        "ip_addresses": ["203.0.113.45"],
+        "emails": ["admin@corp.example.com"],
+        "total_iocs": 2
+      }
+    },
+    "verification": {
+      "approved": true,
+      "reason": "Plan verified successfully."
+    }
+  }
+}
+\end{lstlisting}
+
+\section{Evaluation}
+We verified the codebase using automated tests (\texttt{pytest}), frontend static checks (\texttt{oxlint}, \texttt{vite build}), and a 9-scenario end-to-end evaluation through the FastAPI \texttt{TestClient}.
+
+\subsection{Automated Verification}
+\begin{itemize}
+    \item \textbf{Backend (\texttt{pytest}):} 15/15 tests passed in 1.37s (isolated temporary log fixtures, deterministic offline mode, mocked LLM tests, IOC extraction, invalid-input guard, and loop-termination checks).
+    \item \textbf{Frontend (\texttt{oxlint} \& \texttt{vite build}):} 0 warnings, 0 errors across 12 source files; production bundle built in 121~ms.
+\end{itemize}
+
+\subsection{End-to-End Scenario Results}
+Table~\ref{tab:eval} summarizes the 9 captured scenarios stored in \texttt{backend/logs/evaluation\_results.json}. Across the 8 runs that entered the agent pipeline (empty input is rejected prior to agent invocation), \texttt{metrics.json} recorded \texttt{total\_runs: 8}, \texttt{successful\_runs: 5}, \texttt{failed\_runs: 3}, \texttt{total\_iterations: 13}, and \texttt{average\_iterations: 1.62}.
+
+\begin{table}[t]
+\centering
+\caption{Captured Evaluation Results Across Required Test Categories}
+\label{tab:eval}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\textbf{Category} & \textbf{Scenario} & \textbf{Iter.} & \textbf{Outcome} \\
+\midrule
+Normal & Brute Force + IOCs (\texttt{T1110}) & 2 & Success \\
+Normal & Phishing + URL/Email (\texttt{T1566}) & 2 & Success \\
+Normal & Ransomware + MD5 (\texttt{T1486}) & 2 & Success \\
+Normal & SQL Injection (\texttt{T1190}) & 2 & Success \\
+Invalid & Empty / whitespace input & --- & Rejected \\
+Invalid & Gibberish (\texttt{asdfghjkl qwerty...}) & 0 & Rejected \\
+Invalid & Symbols/numbers (\texttt{123456 !@\#\$\%}) & 0 & Rejected \\
+API/Tool Fail & DNS tunneling (429 + MITRE miss) & 2 & Fallback OK \\
+Loop Term. & Unapproved after \texttt{MAX\_ITERATIONS} & 3 & Stopped \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Notably, during live testing with our configured \texttt{OPENAI\_API\_KEY}, OpenAI returned HTTP~429 (insufficient quota). Rather than failing, every agent automatically invoked the backup recovery path and completed the normal and unknown-threat scenarios cleanly.
+
+\section{Midterm Comparison}
+Table~\ref{tab:midterm} compares the final platform against the midterm baseline. \textit{(Review and insert exact midterm figures from your midterm submission before final PDF export.)}
+
+\begin{table}[t]
+\centering
+\caption{Midterm Baseline vs. Final System Comparison}
+\label{tab:midterm}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Dimension} & \textbf{Midterm Baseline} & \textbf{Final System} \\
+\midrule
+Agent Pipeline & [Single-pass / Basic] & 4 Agents + Revision Loop \\
+Tool Actions & [Static / Single lookup] & MITRE Lookup + IOC Extractor \\
+Failure Recovery & [None / Basic error] & LLM + MITRE Dual Fallback \\
+Input Validation & [Empty check only] & Empty + Gibberish + LLM Guard \\
+Testing Coverage & [Manual / Minimal] & 15 \texttt{pytest} + 9 Eval Scenarios \\
+UI \& Deployment & [Local prototype] & 3-Tab UI, Timeline, Render/Vercel \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Limitations and Future Work}
+\begin{enumerate}
+    \item \textbf{LLM Quota Dependency:} Live evaluation hit an OpenAI HTTP~429 quota limit, exercising the deterministic fallback path rather than live GPT-4o-mini completions; billing replenishment or an alternate OpenAI-compatible provider is required before live presentation.
+    \item \textbf{Static Offline Knowledge Base:} When offline, \texttt{mitre\_lookup.py} covers 8 predefined incident types and deterministic \texttt{Verifier} checks focus primarily on recovery presence (\texttt{"restore"}).
+    \item \textbf{Local File Persistence:} Metrics and logs use local JSON/text files, which should be migrated to a database (e.g., PostgreSQL or Redis) for multi-instance cloud scaling.
+\end{enumerate}
+
+\section{Conclusion and Team Contributions}
+We presented a resilient, multi-agent cybersecurity incident response lab with explicit handoffs, tool-augmented enrichment, bounded revision loops, and automated fallback recovery.
+\begin{itemize}
+    \item \textbf{[Contributor 1]:} [Backend architecture, agents, and testing]
+    \item \textbf{[Contributor 2]:} [Frontend UI, workflow timeline, and deployment]
+    \item \textbf{[Contributor 3]:} [Evaluation, log sanitization, and scientific report]
+\end{itemize}
+
+\section*{AI-Use Disclosure}
+In accordance with course transparency requirements: the runtime system integrates the OpenAI API (\texttt{gpt-4o-mini}) for optional LLM-assisted classification, threat research, planning, and verification. During development, an AI coding assistant was used to diagnose and fix API/JSX bugs, refactor React hooks and styling, add the IOC extractor and invalid-input guard, run automated verification suites, and scaffold this LaTeX manuscript. All code, tests, captured outputs, and claims were verified directly by executing the project tools and inspecting the resulting files.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
